@@ -3,8 +3,10 @@ package org.beconscient.collector.launcher
 import android.text.format.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,8 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -31,15 +35,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -126,26 +140,43 @@ fun HomeScreen(
             Spacer(Modifier.height(12.dp))
             Text(today, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
         }
-        Spacer(Modifier.weight(1f))
-        if (pinned.isEmpty()) {
-            Text(
-                "Swipe up for your apps. Long-press one to pin it here.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 16.sp,
-            )
-        }
-        for (app in pinned) {
-            Text(
-                app.label,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Light,
-                modifier = Modifier
+        // The pinned apps sit centred between the header and the buttons, and
+        // scroll when there are too many to fit. Scrolling stays off while they
+        // fit, so a swipe up over them still opens every app.
+        val scroll = rememberScrollState()
+        Spacer(Modifier.height(16.dp))
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Column(
+                Modifier
                     .fillMaxWidth()
-                    .combinedClickable(onClick = { onOpen(app) }, onLongClick = { onMenu(app) })
-                    .padding(vertical = 10.dp),
-            )
+                    .fadingEdges(scroll)
+                    .verticalScroll(scroll, enabled = scroll.maxValue > 0),
+            ) {
+                if (pinned.isEmpty()) {
+                    Text(
+                        "Swipe up for your apps. Long-press one to pin it here.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 16.sp,
+                    )
+                }
+                for (app in pinned) {
+                    Text(
+                        app.label,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Light,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .combinedClickable(onClick = { onOpen(app) }, onLongClick = { onMenu(app) })
+                            .padding(vertical = 10.dp),
+                    )
+                }
+            }
         }
-        Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onClick = onSettings) { Text("settings", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (breakLeft == null) TextButton(onClick = onFocus) { Text("focus", color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -155,6 +186,33 @@ fun HomeScreen(
 }
 
 private const val SWIPE_DP = 80
+
+/**
+ * Fades the list out toward an edge it can still scroll past, so a row cut in
+ * half never sits flush against the clock or the buttons. Apply it before the
+ * scroll modifier, where it draws over the visible window.
+ */
+private fun Modifier.fadingEdges(state: ScrollableState, length: Dp = 48.dp) = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val px = minOf(length.toPx(), size.height / 2)
+        if (state.canScrollBackward) {
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = px),
+                size = Size(size.width, px),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        if (state.canScrollForward) {
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - px, endY = size.height),
+                topLeft = Offset(0f, size.height - px),
+                size = Size(size.width, px),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
 
 /** Every app as text, with search. Go on the keyboard opens the first match. */
 @Composable
