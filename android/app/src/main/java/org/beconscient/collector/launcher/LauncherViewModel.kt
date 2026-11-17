@@ -24,6 +24,8 @@ sealed interface Screen {
 
     /** [blockId] null adds a new block. */
     data class EditBlock(val blockId: String?) : Screen
+
+    data class Folder(val id: String) : Screen
 }
 
 /** The pause screen in front of [app]. [shownAt] is wall-clock time, sent as the event's `at`. */
@@ -136,6 +138,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun togglePinned(pkg: String) = store.togglePinned(pkg)
 
     fun toggleControlled(pkg: String) = store.toggleControlled(pkg)
+
+    fun newFolder(name: String, pkg: String) = store.newFolder(name, pkg)
+
+    fun toggleInFolder(id: String, pkg: String) = store.toggleInFolder(id, pkg)
+
+    fun renameFolder(id: String, name: String) = store.renameFolder(id, name)
+
+    fun deleteFolder(id: String) {
+        store.deleteFolder(id)
+        if (_screen.value == Screen.Folder(id)) _screen.value = Screen.Home
+    }
 
     fun saveBlock(block: Block) {
         store.saveBlock(block)

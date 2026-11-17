@@ -6,6 +6,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
 
 /** Keeps [LauncherSettings] in its own preferences file; the backup rules exclude it like everything else. */
 class LauncherStore(private val prefs: SharedPreferences) {
@@ -41,6 +42,33 @@ class LauncherStore(private val prefs: SharedPreferences) {
     fun toggleFocusAllowed(pkg: String, defaults: Set<String>) = update {
         val current = it.focusAllowed ?: defaults
         it.copy(focusAllowed = if (pkg in current) current - pkg else current + pkg)
+    }
+
+    /** Makes a folder named [name] with [pkg] inside. A blank name makes nothing. Returns the new folder's id. */
+    fun newFolder(name: String, pkg: String): String? {
+        val clean = name.trim().take(Folder.NAME_MAX)
+        if (clean.isEmpty()) return null
+        val folder = Folder(UUID.randomUUID().toString(), clean, listOf(pkg))
+        update { it.copy(folders = it.folders + folder) }
+        return folder.id
+    }
+
+    /** Puts [pkg] in folder [id], or takes it out. */
+    fun toggleInFolder(id: String, pkg: String) = updateFolder(id) { f ->
+        f.copy(apps = if (pkg in f.apps) f.apps - pkg else f.apps + pkg)
+    }
+
+    /** A blank name keeps the old one. */
+    fun renameFolder(id: String, name: String) {
+        val clean = name.trim().take(Folder.NAME_MAX)
+        if (clean.isNotEmpty()) updateFolder(id) { it.copy(name = clean) }
+    }
+
+    /** Removes the folder only: its apps stay installed and keep any pin. */
+    fun deleteFolder(id: String) = update { s -> s.copy(folders = s.folders.filterNot { it.id == id }) }
+
+    private fun updateFolder(id: String, change: (Folder) -> Folder) = update { s ->
+        s.copy(folders = s.folders.map { if (it.id == id) change(it) else it })
     }
 
     companion object {

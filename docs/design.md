@@ -74,8 +74,9 @@ Raw events are the source of truth. Screen-time segments are a projection that c
 
 ### Launcher
 
-The collector can be set as the phone's home app. The home screen is text only: a clock, the block in force and a few pinned apps, with every app one swipe away.
+The collector can be set as the phone's home app. The home screen is text only: a clock, the block in force, the owner's folders and a few pinned apps, with every app one swipe away.
 
+- A **folder** is a name and an ordered list of apps, kept with the other launcher settings on the phone and never sent. An app can be in several folders and pinned as well. Apps opened from a folder go through the same pause and focus checks as apps on home.
 - The owner marks apps as **controlled** and defines **blocks** on the phone: a name, days, a start and an end, a message and an optional alternative app. A block whose end is at or before its start runs past midnight and belongs to the day it started.
 - Opening a controlled app from the launcher shows the **pause screen**: the message of the block in force, or "Is this important?" outside any block, how many times the app was opened from the launcher today and when, and a countdown before the app can be opened. The wait is 5 seconds for the first pause of an app on a local day and doubles with each one after it, up to 60 seconds. Opening then asks what for: to reply to someone, for something specific, or out of habit. Going back, resting 3 minutes and opening the alternative work from the first second.
 - Each pause sends one `android.pause` event with the app, the block name, the outcome, the intent and the waits. The message stays on the phone.

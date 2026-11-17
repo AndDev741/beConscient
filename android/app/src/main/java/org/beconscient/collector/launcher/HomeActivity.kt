@@ -74,6 +74,8 @@ private fun LauncherRoot(vm: LauncherViewModel) {
     val history by vm.history.collectAsStateWithLifecycle()
     val lastBlocked by vm.lastBlocked.collectAsStateWithLifecycle()
     var menuFor by remember { mutableStateOf<LaunchableApp?>(null) }
+    var folderPickFor by remember { mutableStateOf<LaunchableApp?>(null) }
+    var folderMenuFor by remember { mutableStateOf<String?>(null) }
     var starting by remember { mutableStateOf(false) }
     val now = rememberNow()
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -123,11 +125,28 @@ private fun LauncherRoot(vm: LauncherViewModel) {
                 today = todayLine(today),
                 onOpen = open,
                 onMenu = menu,
+                onFolder = { vm.show(Screen.Folder(it)) },
+                onFolderMenu = { folderMenuFor = it },
                 onAllApps = { vm.show(Screen.AllApps) },
                 onSettings = { vm.show(Screen.Settings) },
                 onFocus = { starting = true },
             )
             Screen.AllApps -> AllAppsScreen(apps, settings, onOpen = open, onMenu = menu, onClose = { vm.show(Screen.Home) })
+            is Screen.Folder -> {
+                val folder = settings.folder(s.id)
+                if (folder == null) {
+                    LaunchedEffect(s) { vm.show(Screen.Home) }
+                } else {
+                    FolderScreen(
+                        folder = folder,
+                        apps = apps,
+                        onOpen = open,
+                        onMenu = menu,
+                        onEdit = { folderMenuFor = folder.id },
+                        onClose = { vm.show(Screen.Home) },
+                    )
+                }
+            }
             Screen.Settings -> LauncherSettingsScreen(
                 settings = settings,
                 apps = apps,
@@ -150,11 +169,22 @@ private fun LauncherRoot(vm: LauncherViewModel) {
             )
         }
         menuFor?.let { app ->
+            // Pressed inside a folder: the menu can take it out of that one
+            val inFolder = (screen as? Screen.Folder)?.let { settings.folder(it.id) }?.takeIf { app.packageName in it.apps }
             AppMenu(
                 app = app,
                 settings = settings,
                 allowedInFocus = app.packageName in vm.focusAllowed(),
+                folder = inFolder,
                 onTogglePinned = { vm.togglePinned(app.packageName) },
+                onAddToFolder = {
+                    menuFor = null
+                    folderPickFor = app
+                },
+                onRemoveFromFolder = {
+                    menuFor = null
+                    inFolder?.let { vm.toggleInFolder(it.id, app.packageName) }
+                },
                 onToggleControlled = { vm.toggleControlled(app.packageName) },
                 onToggleAllowed = { vm.toggleFocusAllowed(app.packageName) },
                 onAppInfo = {
@@ -162,6 +192,32 @@ private fun LauncherRoot(vm: LauncherViewModel) {
                     InstalledApps.openAppInfo(context, app.packageName)
                 },
                 onDismiss = { menuFor = null },
+            )
+        }
+        folderPickFor?.let { app ->
+            FolderPicker(
+                app = app,
+                folders = settings.folders,
+                onToggle = { id -> vm.toggleInFolder(id, app.packageName) },
+                onNew = { name ->
+                    vm.newFolder(name, app.packageName)
+                    folderPickFor = null
+                },
+                onDismiss = { folderPickFor = null },
+            )
+        }
+        folderMenuFor?.let { id -> settings.folder(id) }?.let { folder ->
+            FolderMenu(
+                folder = folder,
+                onRename = { name ->
+                    vm.renameFolder(folder.id, name)
+                    folderMenuFor = null
+                },
+                onDelete = {
+                    vm.deleteFolder(folder.id)
+                    folderMenuFor = null
+                },
+                onDismiss = { folderMenuFor = null },
             )
         }
         if (starting) {

@@ -72,6 +72,7 @@ Each collector queues events locally and uploads them in batches. The backend st
 
 Set the Android collector as your home app and you get a text-only home screen: a clock, the block in force and a few pinned apps. Every other app is one swipe away.
 
+- **Folders.** Long-press an app and pick "Add to folder" to group it under a name such as Gym or Shop. Folders sit on home above the pinned apps; tap one to see its apps, long-press it to rename or delete it.
 - **Pause screen.** Mark apps as controlled and opening one from the launcher shows your message for the block in force, or "Is this important?" outside any block. A countdown runs before the app opens: 5 seconds for the first pause of an app on a day, doubling with each later one up to 60 seconds.
 - **Focus period.** Start one from the home screen for 15 to 90 minutes, or let a locking block start one for as long as it lasts. Apps outside your allowed list go straight back to the home screen, and their notifications wait until the period ends.
 

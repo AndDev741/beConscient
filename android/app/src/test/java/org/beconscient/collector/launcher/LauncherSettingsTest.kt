@@ -81,6 +81,33 @@ class LauncherSettingsTest {
     }
 
     @Test
+    fun `folders survive a round trip in their order`() {
+        val s = LauncherSettings(
+            pinned = listOf("com.whatsapp"),
+            folders = listOf(
+                Folder("g", "Gym", listOf("com.strava", "com.spotify.music")),
+                Folder("s", "Shop", emptyList()),
+            ),
+        )
+        val back = LauncherSettings.decode(s.encode())
+        assertEquals(s, back)
+        assertEquals("Gym", back.folder("g")?.name)
+        assertNull(back.folder("nope"))
+    }
+
+    @Test
+    fun `settings saved before folders existed come back with none`() {
+        assertEquals(emptyList<Folder>(), LauncherSettings.decode("""{"version":1,"pinned":["a"]}""").folders)
+    }
+
+    @Test
+    fun `garbled folders are dropped and repeated apps collapse`() {
+        val text = """{"folders":[{"name":"No id","apps":["a"]},"junk",{"id":"g","name":"Gym","apps":["a","a",3]},{"id":"g","name":"Again"}]}"""
+        val folders = LauncherSettings.decode(text).folders
+        assertEquals(listOf(Folder("g", "Gym", listOf("a", "3"))), folders)
+    }
+
+    @Test
     fun `unreadable settings fall back to empty instead of crashing home`() {
         assertEquals(LauncherSettings(), LauncherSettings.decode(null))
         assertEquals(LauncherSettings(), LauncherSettings.decode("not json"))

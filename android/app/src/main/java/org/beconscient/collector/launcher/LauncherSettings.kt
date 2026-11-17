@@ -61,6 +61,16 @@ data class Block(
     }
 }
 
+/**
+ * A named group of apps on the home screen, such as "Gym". [apps] are packages
+ * in the order they went in; an app can sit in several folders and be pinned too.
+ */
+data class Folder(val id: String, val name: String, val apps: List<String>) {
+    companion object {
+        const val NAME_MAX = 40
+    }
+}
+
 /** Everything the owner sets up on the launcher. It stays on the phone. */
 data class LauncherSettings(
     val pinned: List<String> = emptyList(),
@@ -68,7 +78,11 @@ data class LauncherSettings(
     val blocks: List<Block> = emptyList(),
     /** Apps that open during a focus period. Null until the owner edits the list: the phone's defaults apply. */
     val focusAllowed: Set<String>? = null,
+    /** Shown on home above the pinned apps, in the order they were made. */
+    val folders: List<Folder> = emptyList(),
 ) {
+    fun folder(id: String): Folder? = folders.firstOrNull { it.id == id }
+
     /** The first block in the owner's order that covers [at]. */
     fun blockAt(at: LocalDateTime): Block? = blocks.firstOrNull { it.inForceAt(at) }
 
@@ -94,6 +108,15 @@ data class LauncherSettings(
             }
         }
         if (focusAllowed != null) putJsonArray("focus_allowed") { focusAllowed.sorted().forEach { add(it) } }
+        putJsonArray("folders") {
+            for (f in folders) {
+                add(buildJsonObject {
+                    put("id", f.id)
+                    put("name", f.name)
+                    putJsonArray("apps") { f.apps.forEach { add(it) } }
+                })
+            }
+        }
     }.toString()
 
     companion object {
@@ -106,8 +129,16 @@ data class LauncherSettings(
                 controlled = root.strings("controlled").toSet(),
                 blocks = root.array("blocks").mapNotNull { runCatching { block(it.jsonObject) }.getOrNull() },
                 focusAllowed = if (root["focus_allowed"] is JsonArray) root.strings("focus_allowed").toSet() else null,
+                folders = root.array("folders").mapNotNull { runCatching { folder(it.jsonObject) }.getOrNull() }
+                    .distinctBy { it.id },
             )
         }
+
+        private fun folder(o: JsonObject): Folder? = Folder(
+            id = o.string("id") ?: return null,
+            name = o.string("name").orEmpty(),
+            apps = o.strings("apps").distinct(),
+        )
 
         private fun block(o: JsonObject): Block? {
             val days = o.array("days").mapNotNull { it.jsonPrimitive.intOrNull?.takeIf { d -> d in 1..7 } }

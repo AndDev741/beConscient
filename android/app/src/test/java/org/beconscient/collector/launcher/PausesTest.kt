@@ -149,4 +149,29 @@ class PausesTest {
         store.deleteBlock("b")
         assertEquals(LauncherSettings(pinned = listOf("com.whatsapp")), LauncherStore(prefs).settings.value)
     }
+
+    @Test
+    fun `folders are made, filled, renamed and deleted across store instances`() {
+        val prefs = context().getSharedPreferences("launcher-folders-test", 0)
+        val store = LauncherStore(prefs)
+        assertNull("a blank name makes no folder", store.newFolder("  ", youtube))
+        val gym = store.newFolder("  Gym ", "com.strava")!!
+        store.toggleInFolder(gym, kindle)
+        store.toggleInFolder(gym, kindle)
+        store.toggleInFolder(gym, youtube)
+        val shop = store.newFolder("Shop", youtube)!!
+        store.togglePinned(youtube)
+
+        var again = LauncherStore(prefs).settings.value
+        assertEquals(listOf("Gym", "Shop"), again.folders.map { it.name })
+        assertEquals(listOf("com.strava", youtube), again.folder(gym)?.apps)
+        assertEquals("one app can sit in two folders", listOf(youtube), again.folder(shop)?.apps)
+
+        store.renameFolder(gym, "Training")
+        store.renameFolder(gym, " ")
+        store.deleteFolder(shop)
+        again = LauncherStore(prefs).settings.value
+        assertEquals(listOf("Training"), again.folders.map { it.name })
+        assertEquals("deleting a folder keeps the pin", listOf(youtube), again.pinned)
+    }
 }
