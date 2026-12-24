@@ -7,7 +7,7 @@ COPY public ./public
 COPY src ./src
 RUN npm run build
 
-FROM nginx:1.29-alpine
+FROM nginx:1.30-alpine
 # Where /api/ and /ingest/ go. Override at run time, e.g. -e BACKEND_UPSTREAM=backend:8080
 ENV BACKEND_UPSTREAM=beconscient-backend:80 \
     NGINX_ENVSUBST_FILTER=^BACKEND_UPSTREAM$
