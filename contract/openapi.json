@@ -1,0 +1,2306 @@
+{
+  "components" : {
+    "schemas" : {
+      "AwakeWindow" : {
+        "properties" : {
+          "end" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AwakeWindowRequest" : {
+        "properties" : {
+          "end" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Backstage" : {
+        "properties" : {
+          "blindSpots" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "database" : {
+            "$ref" : "#/components/schemas/Database"
+          },
+          "derivation" : {
+            "$ref" : "#/components/schemas/DerivationInfo"
+          },
+          "devices" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceHealth"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryMinutes" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryRequest" : {
+        "properties" : {
+          "color" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryView" : {
+        "properties" : {
+          "builtin" : {
+            "type" : "boolean"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ComputerLabelRequest" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "end" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ComputerLabelView" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CorrectionInstant" : {
+        "description" : "Epoch milliseconds, an ISO 8601 instant, or a local date (its start for \"from\", its end for \"to\").",
+        "examples" : [ 1760083200000, "2026-10-10" ],
+        "type" : [ "integer", "string" ]
+      },
+      "Corrections" : {
+        "properties" : {
+          "exclusions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExclusionView"
+            },
+            "type" : "array"
+          },
+          "redactions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RedactionView"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "CreatedDevice" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "device" : {
+            "$ref" : "#/components/schemas/DeviceView"
+          },
+          "expiresAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Database" : {
+        "properties" : {
+          "alert" : {
+            "type" : "boolean"
+          },
+          "budgetBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sizeBytes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DayCount" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "date" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DayLabel" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "to" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DayView" : {
+        "properties" : {
+          "byCategory" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryMinutes"
+            },
+            "type" : "array"
+          },
+          "computerLabels" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DayLabel"
+            },
+            "type" : "array"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "derivation" : {
+            "$ref" : "#/components/schemas/Derivation"
+          },
+          "headline" : {
+            "$ref" : "#/components/schemas/Headline"
+          },
+          "hours" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Hour"
+            },
+            "type" : "array"
+          },
+          "launcher" : {
+            "$ref" : "#/components/schemas/Launcher"
+          },
+          "notifications" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationCount"
+            },
+            "type" : "array"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "topSubjects" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SubjectMinutes"
+            },
+            "type" : "array"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/Totals"
+          },
+          "unlocks" : {
+            "$ref" : "#/components/schemas/Unlocks"
+          },
+          "zone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Derivation" : {
+        "properties" : {
+          "progress" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "rebuilding" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "DerivationInfo" : {
+        "properties" : {
+          "progress" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "rebuilding" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DeviceHealth" : {
+        "properties" : {
+          "clockSkewMs" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "droppedFields" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "duplicates" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "eventsPerDay" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DayCount"
+            },
+            "type" : "array"
+          },
+          "gaps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GapView"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "intervalConflicts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "invariantViolations" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "lagMs" : {
+            "$ref" : "#/components/schemas/Lag"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rejected" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sensors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SensorStatus"
+            },
+            "type" : "array"
+          },
+          "shorts" : {
+            "$ref" : "#/components/schemas/ShortsStatus"
+          }
+        },
+        "type" : "object"
+      },
+      "DeviceMinutes" : {
+        "properties" : {
+          "deviceId" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DeviceView" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "installations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/InstallationView"
+            },
+            "type" : "array"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Envelope" : {
+        "description" : "An HPKE envelope (X25519, HKDF-SHA256, ChaCha20-Poly1305), sealed for one endpoint. contract/envelope.md describes the plaintext inside, contract/events.md the events of a batch.",
+        "properties" : {
+          "ct" : {
+            "description" : "The ciphertext, base64url without padding.",
+            "type" : "string"
+          },
+          "enc" : {
+            "description" : "The encapsulated key, base64url without padding.",
+            "type" : "string"
+          },
+          "kid" : {
+            "description" : "Id of the server key it is sealed to.",
+            "type" : "string"
+          },
+          "v" : {
+            "const" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "v", "kid", "enc", "ct" ],
+        "type" : "object"
+      },
+      "Error" : {
+        "description" : "The shape of every error under /api.",
+        "properties" : {
+          "error" : {
+            "examples" : [ "not_found" ],
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "error", "message" ],
+        "type" : "object"
+      },
+      "ExclusionRequest" : {
+        "properties" : {
+          "deviceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/CorrectionInstant"
+          },
+          "note" : {
+            "maxLength" : 300,
+            "type" : [ "string", "null" ]
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/CorrectionInstant"
+          },
+          "type" : {
+            "description" : "An event type of contract/events.md. Null hides every type.",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "deviceId", "from", "to" ],
+        "type" : "object"
+      },
+      "ExclusionView" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "deviceId" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FirstApp" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "subjectKey" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FocusKinds" : {
+        "properties" : {
+          "manual" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rest" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "scheduled" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "FocusPeriods" : {
+        "properties" : {
+          "blockedOpens" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "byKind" : {
+            "$ref" : "#/components/schemas/FocusKinds"
+          },
+          "heldNotifications" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "periods" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "FocusPoint" : {
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          },
+          "focusMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "focusPeriods" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "GapView" : {
+        "properties" : {
+          "expected" : {
+            "type" : "boolean"
+          },
+          "from" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sensor" : {
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Headline" : {
+        "properties" : {
+          "awakeMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "awayMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "elapsedOnly" : {
+            "type" : "boolean"
+          },
+          "incomplete" : {
+            "type" : "boolean"
+          },
+          "outsideAwakeScreenMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "screenMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "silentSensors" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "HistoryEntry" : {
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : "string"
+          },
+          "value" : {
+            "additionalProperties" : { },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "Hour" : {
+        "properties" : {
+          "byCategory" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HourCategory"
+            },
+            "type" : "array"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "segments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SegmentRef"
+            },
+            "type" : "array"
+          },
+          "start" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "HourCategory" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "IngestError" : {
+        "properties" : {
+          "error" : {
+            "enum" : [ "bad_envelope", "unauthorized", "sequence_conflict", "too_large", "rate_limited", "unavailable" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "error" ],
+        "type" : "object"
+      },
+      "InstallationView" : {
+        "properties" : {
+          "cloneSuspected" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "fingerprint" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "lastSeenAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "revokedAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "JsonNode" : {
+        "description" : "Any JSON object.",
+        "type" : "object"
+      },
+      "Lag" : {
+        "properties" : {
+          "p50" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "p95" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Launcher" : {
+        "properties" : {
+          "focus" : {
+            "$ref" : "#/components/schemas/FocusPeriods"
+          },
+          "pauses" : {
+            "$ref" : "#/components/schemas/Pauses"
+          },
+          "recent" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FocusPoint"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "NewDeviceRequest" : {
+        "properties" : {
+          "confirmSecondPhone" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NonWorkdayRequest" : {
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NotificationCount" : {
+        "properties" : {
+          "dismissed" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "posted" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subjectKey" : {
+            "type" : "string"
+          },
+          "tapped" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PairingCodeView" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PairingStateView" : {
+        "properties" : {
+          "failures" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lockedOut" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "PauseIntents" : {
+        "properties" : {
+          "habit" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reply" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "specific" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PauseOutcomes" : {
+        "properties" : {
+          "alternative" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "backedOut" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "opened" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rest" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Pauses" : {
+        "properties" : {
+          "byIntent" : {
+            "$ref" : "#/components/schemas/PauseIntents"
+          },
+          "byOutcome" : {
+            "$ref" : "#/components/schemas/PauseOutcomes"
+          },
+          "shown" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RedactionRequest" : {
+        "properties" : {
+          "deviceId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "field" : {
+            "description" : "The field to erase. Null deletes the events.",
+            "type" : [ "string", "null" ]
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/CorrectionInstant"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/CorrectionInstant"
+          },
+          "type" : {
+            "description" : "An event type of contract/events.md.",
+            "type" : "string"
+          }
+        },
+        "required" : [ "deviceId", "type", "from", "to" ],
+        "type" : "object"
+      },
+      "RedactionView" : {
+        "properties" : {
+          "affected" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "createdAt" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "deviceId" : {
+            "type" : "string"
+          },
+          "field" : {
+            "type" : "string"
+          },
+          "from" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SealedResponse" : {
+        "description" : "Encrypted with a key exported from the request's HPKE context.",
+        "properties" : {
+          "ct" : {
+            "type" : "string"
+          },
+          "nonce" : {
+            "type" : "string"
+          },
+          "v" : {
+            "const" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "v", "nonce", "ct" ],
+        "type" : "object"
+      },
+      "SegmentRef" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SensorStatus" : {
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "lastContact" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SeriesPoint" : {
+        "properties" : {
+          "awayMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "complete" : {
+            "type" : "boolean"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "screenMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Session" : {
+        "properties" : {
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SettingsView" : {
+        "properties" : {
+          "awakeWindow" : {
+            "$ref" : "#/components/schemas/AwakeWindow"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HistoryEntry"
+            },
+            "type" : "array"
+          },
+          "nonWorkdays" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "workWindow" : {
+            "$ref" : "#/components/schemas/WorkWindow"
+          }
+        },
+        "type" : "object"
+      },
+      "ShortsStatus" : {
+        "properties" : {
+          "lastConfirmedVersion" : {
+            "type" : "string"
+          },
+          "unconfirmedSince" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "unconfirmedSinceVersion" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Span" : {
+        "properties" : {
+          "awayMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "byCategory" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryMinutes"
+            },
+            "type" : "array"
+          },
+          "from" : {
+            "type" : "string"
+          },
+          "screenMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "to" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SubjectCategoryRequest" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SubjectMinutes" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subjectKey" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SubjectView" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "minutes30d" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Totals" : {
+        "properties" : {
+          "byDevice" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceMinutes"
+            },
+            "type" : "array"
+          },
+          "overlapMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "screenMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Trace" : {
+        "properties" : {
+          "events" : {
+            "items" : {
+              "$ref" : "#/components/schemas/JsonNode"
+            },
+            "type" : "array"
+          },
+          "rules" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "segment" : {
+            "$ref" : "#/components/schemas/TraceSegment"
+          }
+        },
+        "type" : "object"
+      },
+      "TraceSegment" : {
+        "properties" : {
+          "categoryId" : {
+            "type" : "string"
+          },
+          "derivationVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "deviceId" : {
+            "type" : "string"
+          },
+          "end" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "start" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subjectKey" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Trends" : {
+        "properties" : {
+          "current" : {
+            "$ref" : "#/components/schemas/Span"
+          },
+          "period" : {
+            "type" : "string"
+          },
+          "previous" : {
+            "$ref" : "#/components/schemas/Span"
+          },
+          "series" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SeriesPoint"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Unlocks" : {
+        "properties" : {
+          "count" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "firstApps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FirstApp"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ValidationRequest" : {
+        "properties" : {
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ValidationRow" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "date" : {
+            "type" : "string"
+          },
+          "diffPct" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "flagged" : {
+            "type" : "boolean"
+          },
+          "measuredMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rawMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "settingsMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkWindow" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "end" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkWindowRequest" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "end" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "session" : {
+        "description" : "Set by POST /api/login. Lasts 14 days.",
+        "in" : "cookie",
+        "name" : "beconscient-session",
+        "type" : "apiKey"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Screen time across a person's devices. The page signs in with a form and reads /api with a session cookie. Collectors send encrypted envelopes to /ingest, which authenticate themselves. Every timestamp is epoch milliseconds and every date is a local date (YYYY-MM-DD).",
+    "title" : "beConscient API",
+    "version" : "1"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/backstage" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Backstage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get",
+        "tags" : [ "Backstage Resource" ]
+      }
+    },
+    "/api/backstage/trace" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "segmentId",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trace"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trace",
+        "tags" : [ "Backstage Resource" ]
+      }
+    },
+    "/api/categories" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Category Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Category Resource" ]
+      }
+    },
+    "/api/categories/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete",
+        "tags" : [ "Category Resource" ]
+      },
+      "put" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Update",
+        "tags" : [ "Category Resource" ]
+      }
+    },
+    "/api/computer-labels" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComputerLabelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ComputerLabelView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Computer Label Resource" ]
+      }
+    },
+    "/api/computer-labels/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove",
+        "tags" : [ "Computer Label Resource" ]
+      }
+    },
+    "/api/corrections" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Corrections"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Correction Resource" ]
+      }
+    },
+    "/api/corrections/exclusions" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExclusionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExclusionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Exclude",
+        "tags" : [ "Correction Resource" ]
+      }
+    },
+    "/api/corrections/exclusions/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove",
+        "tags" : [ "Correction Resource" ]
+      }
+    },
+    "/api/corrections/redactions" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RedactionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RedactionView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Redact",
+        "tags" : [ "Correction Resource" ]
+      }
+    },
+    "/api/day" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "date",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DayView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Day",
+        "tags" : [ "Day Resource" ]
+      }
+    },
+    "/api/devices" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DeviceView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Device Resource" ]
+      },
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CreatedDevice"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create",
+        "tags" : [ "Device Resource" ]
+      }
+    },
+    "/api/devices/{id}/pairing-code" : {
+      "post" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PairingCodeView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pairing Code",
+        "tags" : [ "Device Resource" ]
+      }
+    },
+    "/api/installations/{id}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Revoke",
+        "tags" : [ "Device Resource" ]
+      }
+    },
+    "/api/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/x-www-form-urlencoded" : {
+              "schema" : {
+                "properties" : {
+                  "j_password" : {
+                    "format" : "password",
+                    "type" : "string"
+                  },
+                  "j_username" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "j_username", "j_password" ],
+                "type" : "object"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Signed in. The session cookie comes in Set-Cookie."
+          },
+          "401" : {
+            "description" : "Wrong user or password."
+          }
+        },
+        "security" : [ ],
+        "summary" : "Sign in",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/api/logout" : {
+      "post" : {
+        "responses" : {
+          "204" : {
+            "description" : "Signed out"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Logout",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/api/non-workdays" : {
+      "post" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NonWorkdayRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Add Non Workday",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/non-workdays/{date}" : {
+      "delete" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remove Non Workday",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/pairing-codes/state" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PairingStateView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "State",
+        "tags" : [ "Device Resource" ]
+      }
+    },
+    "/api/session" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Session"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "401" : {
+            "description" : "Nobody is signed in"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Get",
+        "tags" : [ "Session Resource" ]
+      }
+    },
+    "/api/settings" : {
+      "get" : {
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/settings/awake-window" : {
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AwakeWindowRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Awake",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/settings/work-window" : {
+      "put" : {
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WorkWindowRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Work",
+        "tags" : [ "Settings Resource" ]
+      }
+    },
+    "/api/subjects" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "schema" : {
+            "default" : 200,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "unmapped",
+          "schema" : {
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubjectView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Subjects",
+        "tags" : [ "Category Resource" ]
+      }
+    },
+    "/api/subjects/{key}/category" : {
+      "put" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubjectCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubjectView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Map",
+        "tags" : [ "Category Resource" ]
+      }
+    },
+    "/api/trends" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "anchor",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "period",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trends"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Trends",
+        "tags" : [ "Day Resource" ]
+      }
+    },
+    "/api/validation" : {
+      "get" : {
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ValidationRow"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List",
+        "tags" : [ "Validation Resource" ]
+      }
+    },
+    "/api/validation/{date}" : {
+      "put" : {
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "date",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ValidationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationRow"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Set",
+        "tags" : [ "Validation Resource" ]
+      }
+    },
+    "/ingest/v1/batches" : {
+      "post" : {
+        "operationId" : "batch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Envelope"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SealedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "bad_envelope"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "unauthorized: unknown or revoked installation"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "sequence_conflict: this number was used for another batch"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "too_large"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "unavailable"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Upload a batch of events",
+        "tags" : [ "Ingest Resource" ]
+      }
+    },
+    "/ingest/v1/pair" : {
+      "post" : {
+        "operationId" : "pair",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Envelope"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SealedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "bad_envelope"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "unauthorized: no open code matches"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "too_large: over 1 MiB"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "rate_limited"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngestError"
+                }
+              }
+            },
+            "description" : "unavailable"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Pair an installation with a one-time code",
+        "tags" : [ "Ingest Resource" ]
+      }
+    }
+  },
+  "security" : [ {
+    "session" : [ ]
+  } ],
+  "servers" : [ {
+    "url" : "/"
+  } ]
+}

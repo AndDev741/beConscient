@@ -15,6 +15,9 @@ import org.beconscient.crypto.Hpke;
 import org.beconscient.crypto.HpkeKey;
 import org.beconscient.crypto.KeyRing;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.jboss.logging.Logger;
 
 /**
@@ -50,7 +53,8 @@ public class IngestResource {
     @Path("/pair")
     @Consumes(MediaType.WILDCARD)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response pair(byte[] body) {
+    public Response pair(@RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(ref = "Envelope"))) byte[] body) {
         if (body == null || body.length > maxBodyBytes) {
             return error(413, "too_large");
         }
@@ -89,7 +93,8 @@ public class IngestResource {
     @Path("/batches")
     @Consumes(MediaType.WILDCARD)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response batch(byte[] body) {
+    public Response batch(@RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(ref = "Envelope"))) byte[] body) {
         if (body == null || body.length > maxBodyBytes) {
             return error(413, "too_large");
         }
