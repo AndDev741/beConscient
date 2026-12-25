@@ -134,6 +134,41 @@ class PausesTest {
     }
 
     @Test
+    fun `a paused web app is sent as its browser, never by its own id`() = runBlocking {
+        val web = LaunchableApp("com.brave.browser", "News", null, "https://news.example/?user=me")
+        val reader = "com.brave.browser/reader"
+        val s = LauncherSettings(controlled = setOf(web.id), blocks = listOf(bed.copy(alternative = reader)))
+        assertNull("the browser itself stays free", Pauses.decide(s, web.packageName, evening))
+
+        PauseLog(db.dao(), clock).record(Pauses.decide(s, web.id, evening)!!, clock.now, Events.PauseOutcome.BACKED_OUT)
+        val row = db.dao().pendingOldestFirst(10).single()
+        assertEquals("com.brave.browser", parse(row.payload).str("package"))
+        assertEquals("com.brave.browser", parse(row.payload).str("alternative"))
+        assertFalse(row.payload.contains("news.example"))
+        assertFalse(row.payload.contains("reader"))
+    }
+
+    @Test
+    fun `a shortcut is pinned once and forgotten everywhere`() {
+        val store = LauncherStore(context().getSharedPreferences("launcher-shortcut-test", 0))
+        val web = "com.brave.browser/abc"
+        store.pin(youtube)
+        store.pin(web)
+        store.pin(web)
+        assertEquals(listOf(youtube, web), store.settings.value.pinned)
+
+        store.toggleControlled(web)
+        val folder = store.newFolder("Bots", web)!!
+        store.saveBlock(bed.copy(alternative = web))
+        store.forget(web)
+        val left = store.settings.value
+        assertEquals(listOf(youtube), left.pinned)
+        assertEquals(emptySet<String>(), left.controlled)
+        assertEquals(emptyList<String>(), left.folder(folder)?.apps)
+        assertNull(left.blocks.single().alternative)
+    }
+
+    @Test
     fun `settings persist across store instances`() {
         val prefs = context().getSharedPreferences("launcher-test", 0)
         val store = LauncherStore(prefs)

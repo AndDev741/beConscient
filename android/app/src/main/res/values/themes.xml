@@ -6,4 +6,10 @@
     <style name="Theme.Collector.Home" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
     </style>
+
+    <!-- A Compose dialog over whatever app asked for it. -->
+    <style name="Theme.Collector.Dialog" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
 </resources>

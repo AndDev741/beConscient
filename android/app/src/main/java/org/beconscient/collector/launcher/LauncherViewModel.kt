@@ -67,6 +67,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     /**
      * Opens [app] straight away, or puts the pause screen in front of it when the
      * owner controls it. During a focus period a blocked app does not open at all.
+     * A web app is its browser there: that is the app that comes to the front.
      */
     fun open(context: Context, app: LaunchableApp) {
         if (focus.blocks(app.packageName)) {
@@ -74,17 +75,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             return
         }
         val now = LocalDateTime.now()
-        val today = graph.pauseCounts.today(app.packageName, now.toLocalDate())
-        val pause = Pauses.decide(store.settings.value, app.packageName, now, today)
+        val today = graph.pauseCounts.today(app.id, now.toLocalDate())
+        val pause = Pauses.decide(store.settings.value, app.id, now, today)
         if (pause == null) {
             launch(context, app)
             return
         }
         val shownAt = graph.clock.now()
-        graph.pauseCounts.shown(app.packageName, now.toLocalDate(), shownAt)
+        graph.pauseCounts.shown(app.id, now.toLocalDate(), shownAt)
         // Offer the alternative only when it is installed, and report only what was offered
-        val alternative = pause.alternative?.let { pkg -> _apps.value.firstOrNull { it.packageName == pkg } }
-        _pause.value = PauseUi(pause.copy(alternative = alternative?.packageName), app, alternative, shownAt)
+        val alternative = pause.alternative?.let { pkg -> _apps.value.firstOrNull { it.id == pkg } }
+        _pause.value = PauseUi(pause.copy(alternative = alternative?.id), app, alternative, shownAt)
     }
 
     /**
@@ -136,6 +137,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun togglePinned(pkg: String) = store.togglePinned(pkg)
+
+    fun removeShortcut(context: Context, app: LaunchableApp) {
+        if (InstalledApps.removeShortcut(context, app)) store.forget(app.id)
+        refreshApps()
+    }
 
     fun toggleControlled(pkg: String) = store.toggleControlled(pkg)
 

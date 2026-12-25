@@ -97,7 +97,7 @@ One pause screen of the launcher, shown when the owner opens an app they chose t
 
 | Field | Type | Notes |
 |---|---|---|
-| `package` | string | Max 255. The app being opened. |
+| `package` | string | Max 255. The app being opened. For a web app or another home screen shortcut, the app that made it. |
 | `outcome` | enum | `opened` (opened the app after the wait), `backed_out` (left without opening anything), `alternative` (opened the block's alternative app instead), `rest` (started a short rest instead) |
 | `intent` | enum | Optional, only with `opened`: `reply` (to answer someone), `specific` (something specific to do), `habit` (no reason, out of habit). |
 | `block` | string | Optional. Name of the block in force, as the owner typed it on the phone, max 60. Absent outside any block. |
@@ -106,7 +106,7 @@ One pause screen of the launcher, shown when the owner opens an app they chose t
 | `required_wait_ms` | integer | Optional. The wait this pause imposed before the app could open. It grows with each pause of the same app on the same local day. |
 | `open_count` | integer | Optional. Which pause of this app this is on the local day, starting at 1. |
 
-Never sent: the block's message, apps the owner did not choose to control.
+Never sent: the block's message, apps the owner did not choose to control, the name or address of a web app.
 
 ### `android.focus` (point)
 

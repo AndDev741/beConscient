@@ -8,7 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.UUID
 
-/** Keeps [LauncherSettings] in its own preferences file; the backup rules exclude it like everything else. */
+/**
+ * Keeps [LauncherSettings] in its own preferences file; the backup rules exclude
+ * it like everything else. Every `pkg` here is a [LaunchableApp.id].
+ */
 class LauncherStore(private val prefs: SharedPreferences) {
     private val state = MutableStateFlow(LauncherSettings.decode(prefs.getString(KEY, null)))
     val settings: StateFlow<LauncherSettings> = state.asStateFlow()
@@ -24,6 +27,19 @@ class LauncherStore(private val prefs: SharedPreferences) {
 
     fun togglePinned(pkg: String) = update {
         it.copy(pinned = if (pkg in it.pinned) it.pinned - pkg else it.pinned + pkg)
+    }
+
+    /** Adds [pkg] to the pinned apps, unless it is there. */
+    fun pin(pkg: String) = update { if (pkg in it.pinned) it else it.copy(pinned = it.pinned + pkg) }
+
+    /** Drops every trace of [pkg], for a shortcut the owner took off the launcher. */
+    fun forget(pkg: String) = update { s ->
+        s.copy(
+            pinned = s.pinned - pkg,
+            controlled = s.controlled - pkg,
+            blocks = s.blocks.map { if (it.alternative == pkg) it.copy(alternative = null) else it },
+            folders = s.folders.map { it.copy(apps = it.apps - pkg) },
+        )
     }
 
     fun toggleControlled(pkg: String) = update {

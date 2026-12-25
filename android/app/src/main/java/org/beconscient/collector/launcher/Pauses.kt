@@ -18,8 +18,9 @@ import org.beconscient.collector.util.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** What the pause screen shows before [packageName] opens. */
+/** What the pause screen shows before an app opens. */
 data class Pause(
+    /** The [LaunchableApp.id] of the app being opened. */
     val packageName: String,
     val message: String,
     /** The block in force, or null outside any block. */
@@ -122,10 +123,11 @@ class PauseLog(private val dao: EventDao, private val clock: Clock) {
             Events.pause(
                 now = now,
                 at = shownAt,
-                packageName = pause.packageName,
+                // The package alone: a shortcut id can name the web app or the person behind it
+                packageName = LaunchableApp.packageOf(pause.packageName),
                 outcome = outcome,
                 block = pause.block?.name,
-                alternative = pause.alternative,
+                alternative = pause.alternative?.let(LaunchableApp::packageOf),
                 waitMs = now - shownAt,
                 intent = intent,
                 requiredWaitMs = pause.waitMs,

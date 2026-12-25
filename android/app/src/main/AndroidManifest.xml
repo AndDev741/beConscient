@@ -70,6 +70,19 @@
             </intent-filter>
         </activity>
 
+        <!-- "Add to home screen" in a browser or another app. Only the system can fill in the request. -->
+        <activity
+            android:name=".launcher.AddShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Collector.Dialog">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- System broadcasts only; exported=false still receives them. -->
         <receiver
             android:name=".usage.TimeChangeReceiver"

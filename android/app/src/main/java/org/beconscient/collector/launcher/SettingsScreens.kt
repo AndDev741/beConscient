@@ -56,7 +56,7 @@ fun LauncherSettingsScreen(
     onCollectorStatus: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
-    val labels = apps.associate { it.packageName to it.label }
+    val labels = apps.associate { it.id to it.label }
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     LazyColumn(
         Modifier
@@ -102,7 +102,7 @@ fun LauncherSettingsScreen(
             Spacer(Modifier.height(8.dp))
         }
         // Only installed apps: the defaults name apps for several phone makers
-        val allowed = apps.filter { it.packageName in focusAllowed }
+        val allowed = apps.filter { it.shortcutId == null && it.packageName in focusAllowed }
         items(allowed, key = { "allowed-" + it.packageName }) { app ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(app.label, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
@@ -196,7 +196,7 @@ fun BlockEditor(
             modifier = Modifier.fillMaxWidth(),
         )
         Text("Alternative app, offered as a button on the pause screen", color = dim)
-        val altLabel = alternative?.let { pkg -> apps.firstOrNull { it.packageName == pkg }?.label ?: pkg }
+        val altLabel = alternative?.let { pkg -> apps.firstOrNull { it.id == pkg }?.label ?: pkg }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = { picking = true }) { Text(altLabel ?: "None") }
             if (alternative != null) TextButton(onClick = { alternative = null }) { Text("remove", color = dim) }
@@ -233,7 +233,7 @@ fun BlockEditor(
     }
 
     if (picking) {
-        AppPicker(apps, onPick = { alternative = it.packageName; picking = false }, onDismiss = { picking = false })
+        AppPicker(apps, onPick = { alternative = it.id; picking = false }, onDismiss = { picking = false })
     }
 }
 
@@ -254,7 +254,7 @@ private fun AppPicker(apps: List<LaunchableApp>, onPick: (LaunchableApp) -> Unit
                     modifier = Modifier.fillMaxWidth(),
                 )
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
-                    items(shown, key = { it.packageName }) { app ->
+                    items(shown, key = { it.id }) { app ->
                         Text(
                             app.label,
                             fontSize = 18.sp,

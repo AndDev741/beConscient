@@ -103,7 +103,7 @@ fun FocusScreen(
         Spacer(Modifier.weight(1f))
         if (!rest) {
             LazyColumn(Modifier.weight(2f)) {
-                items(allowed, key = { it.packageName }) { app ->
+                items(allowed, key = { it.id }) { app ->
                     Text(
                         app.label,
                         fontSize = 26.sp,

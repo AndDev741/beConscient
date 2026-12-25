@@ -71,7 +71,7 @@ data class Folder(val id: String, val name: String, val apps: List<String>) {
     }
 }
 
-/** Everything the owner sets up on the launcher. It stays on the phone. */
+/** Everything the owner sets up on the launcher. It stays on the phone. Apps are kept by [LaunchableApp.id]. */
 data class LauncherSettings(
     val pinned: List<String> = emptyList(),
     val controlled: Set<String> = emptySet(),

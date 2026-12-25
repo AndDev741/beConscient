@@ -108,7 +108,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val timePattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm"
     val block = settings.blockAt(now)
-    val byPackage = apps.associateBy { it.packageName }
+    val byPackage = apps.associateBy { it.id }
     val pinned = settings.pinned.mapNotNull { byPackage[it] }
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val swipeUp by rememberUpdatedState(onAllApps)
@@ -254,7 +254,7 @@ fun FolderScreen(
     onClose: () -> Unit,
 ) {
     BackHandler(onBack = onClose)
-    val byPackage = apps.associateBy { it.packageName }
+    val byPackage = apps.associateBy { it.id }
     val inside = folder.apps.mapNotNull { byPackage[it] }
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
@@ -269,7 +269,7 @@ fun FolderScreen(
         Spacer(Modifier.height(24.dp))
         val list = rememberLazyListState()
         LazyColumn(Modifier.weight(1f).fadingEdges(list), state = list) {
-            items(inside, key = { it.packageName }) { app ->
+            items(inside, key = { it.id }) { app ->
                 Text(
                     app.label,
                     fontSize = 30.sp,
@@ -331,7 +331,7 @@ fun AllAppsScreen(
         )
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.weight(1f)) {
-            items(shown, key = { it.packageName }) { app ->
+            items(shown, key = { it.id }) { app ->
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -339,7 +339,7 @@ fun AllAppsScreen(
                         .padding(vertical = 12.dp),
                 ) {
                     Text(app.label, fontSize = 22.sp, fontWeight = FontWeight.Light, modifier = Modifier.weight(1f))
-                    if (app.packageName in settings.controlled) {
+                    if (app.id in settings.controlled) {
                         Text("pause", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     }
                 }
@@ -350,7 +350,8 @@ fun AllAppsScreen(
 
 /**
  * Long-press menu: pin to home, folders, pause before opening, allow during
- * focus, app info. [folder] is the folder the app was pressed in, if any.
+ * focus, app info. A shortcut has "remove" in place of the focus and app info
+ * entries. [folder] is the folder the app was pressed in, if any.
  */
 @Composable
 fun AppMenu(
@@ -364,10 +365,11 @@ fun AppMenu(
     onToggleControlled: () -> Unit,
     onToggleAllowed: () -> Unit,
     onAppInfo: () -> Unit,
+    onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val pinned = app.packageName in settings.pinned
-    val controlled = app.packageName in settings.controlled
+    val pinned = app.id in settings.pinned
+    val controlled = app.id in settings.controlled
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(app.label) },
@@ -377,8 +379,11 @@ fun AppMenu(
                 if (folder != null) MenuItem("Remove from ${folder.name}", onRemoveFromFolder)
                 MenuItem("Add to folder", onAddToFolder)
                 MenuItem(if (controlled) "Stop pausing before opening" else "Pause before opening", onToggleControlled)
-                MenuItem(if (allowedInFocus) "Block during focus" else "Allow during focus", onToggleAllowed)
-                MenuItem("App info", onAppInfo)
+                // A focus period sees the app that made the shortcut, so its own entry holds that switch
+                if (app.shortcutId == null) {
+                    MenuItem(if (allowedInFocus) "Block during focus" else "Allow during focus", onToggleAllowed)
+                }
+                if (app.shortcutId == null) MenuItem("App info", onAppInfo) else MenuItem("Remove from the launcher", onRemove)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
@@ -411,7 +416,7 @@ fun FolderPicker(
             Column {
                 LazyColumn(Modifier.heightIn(max = 300.dp)) {
                     items(folders, key = { it.id }) { f ->
-                        val inside = app.packageName in f.apps
+                        val inside = app.id in f.apps
                         Row(
                             Modifier
                                 .fillMaxWidth()

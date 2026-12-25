@@ -108,7 +108,7 @@ private fun LauncherRoot(vm: LauncherViewModel) {
                     nowMs = nowMs,
                     allowed = apps.filter { it.packageName in allowed },
                     lastBlocked = lastBlocked,
-                    labelOf = { pkg -> apps.firstOrNull { it.packageName == pkg }?.label ?: pkg },
+                    labelOf = { pkg -> apps.firstOrNull { it.id == pkg }?.label ?: pkg },
                     onOpen = open,
                 )
                 return@Surface
@@ -170,26 +170,30 @@ private fun LauncherRoot(vm: LauncherViewModel) {
         }
         menuFor?.let { app ->
             // Pressed inside a folder: the menu can take it out of that one
-            val inFolder = (screen as? Screen.Folder)?.let { settings.folder(it.id) }?.takeIf { app.packageName in it.apps }
+            val inFolder = (screen as? Screen.Folder)?.let { settings.folder(it.id) }?.takeIf { app.id in it.apps }
             AppMenu(
                 app = app,
                 settings = settings,
                 allowedInFocus = app.packageName in vm.focusAllowed(),
                 folder = inFolder,
-                onTogglePinned = { vm.togglePinned(app.packageName) },
+                onTogglePinned = { vm.togglePinned(app.id) },
                 onAddToFolder = {
                     menuFor = null
                     folderPickFor = app
                 },
                 onRemoveFromFolder = {
                     menuFor = null
-                    inFolder?.let { vm.toggleInFolder(it.id, app.packageName) }
+                    inFolder?.let { vm.toggleInFolder(it.id, app.id) }
                 },
-                onToggleControlled = { vm.toggleControlled(app.packageName) },
+                onToggleControlled = { vm.toggleControlled(app.id) },
                 onToggleAllowed = { vm.toggleFocusAllowed(app.packageName) },
                 onAppInfo = {
                     menuFor = null
                     InstalledApps.openAppInfo(context, app.packageName)
+                },
+                onRemove = {
+                    menuFor = null
+                    vm.removeShortcut(context, app)
                 },
                 onDismiss = { menuFor = null },
             )
@@ -198,9 +202,9 @@ private fun LauncherRoot(vm: LauncherViewModel) {
             FolderPicker(
                 app = app,
                 folders = settings.folders,
-                onToggle = { id -> vm.toggleInFolder(id, app.packageName) },
+                onToggle = { id -> vm.toggleInFolder(id, app.id) },
                 onNew = { name ->
-                    vm.newFolder(name, app.packageName)
+                    vm.newFolder(name, app.id)
                     folderPickFor = null
                 },
                 onDismiss = { folderPickFor = null },

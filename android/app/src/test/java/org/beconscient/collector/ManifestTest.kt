@@ -91,6 +91,17 @@ class ManifestTest {
     }
 
     @Test
+    fun `the launcher takes shortcuts from other apps`() {
+        val add = parse(mergedManifest()).children("activity")
+            .single { it.attr("name") == "org.beconscient.collector.launcher.AddShortcutActivity" }
+        assertEquals("the system skips it otherwise", "true", add.attr("exported"))
+        assertEquals(
+            listOf("android.content.pm.action.CONFIRM_PIN_SHORTCUT"),
+            add.children("intent-filter").single().children("action").map { it.attr("name") },
+        )
+    }
+
+    @Test
     fun `nothing runs before the first unlock`() {
         val root = parse(mergedManifest())
         for (tag in listOf("application", "activity", "service", "receiver", "provider")) {

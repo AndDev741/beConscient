@@ -22,7 +22,7 @@ interface FocusApps {
 
 /** Reads the package manager at most every few minutes: the home screen asks every second during a period. */
 class AndroidFocusApps(private val context: Context) : FocusApps {
-    private val launchable = Cached { InstalledApps.load(context).map { it.packageName }.toSet() }
+    private val launchable = Cached { InstalledApps.apps(context).map { it.packageName }.toSet() }
     private val defaults = Cached { readDefaults() }
     private val always = Cached { readAlways() }
 
