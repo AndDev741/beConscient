@@ -14,6 +14,9 @@ import org.beconscient.api.Dto;
 import org.beconscient.common.ApiException;
 
 import java.util.UUID;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
 @Path("/api/corrections")
 @Produces(MediaType.APPLICATION_JSON)
@@ -30,14 +33,14 @@ public class CorrectionResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @POST
     @Path("/redactions")
-    public Dto.RedactionView redact(JsonNode req) {
+    public Dto.RedactionView redact(@RequestBody(content = @Content(schema = @Schema(ref = "RedactionRequest"))) JsonNode req) {
         return corrections.redact(req);
     }
 
     @Consumes(MediaType.APPLICATION_JSON)
     @POST
     @Path("/exclusions")
-    public Dto.ExclusionView exclude(JsonNode req) {
+    public Dto.ExclusionView exclude(@RequestBody(content = @Content(schema = @Schema(ref = "ExclusionRequest"))) JsonNode req) {
         return corrections.exclude(req);
     }
 

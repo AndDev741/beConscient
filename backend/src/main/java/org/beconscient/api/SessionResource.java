@@ -10,6 +10,9 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.NewCookie;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponseSchema;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirements;
 import org.jboss.resteasy.reactive.RestResponse;
 
 /** Lets the page ask "am I signed in?" and sign out. Login itself is Quarkus form auth. */
@@ -29,6 +32,9 @@ public class SessionResource {
     @GET
     @Path("/session")
     @PermitAll
+    @SecurityRequirements
+    @APIResponseSchema(Dto.Session.class)
+    @APIResponse(responseCode = "401", description = "Nobody is signed in")
     public RestResponse<Dto.Session> get() {
         if (identity == null || identity.isAnonymous()) {
             return RestResponse.status(RestResponse.Status.UNAUTHORIZED);
@@ -40,6 +46,8 @@ public class SessionResource {
     @POST
     @Path("/logout")
     @PermitAll
+    @SecurityRequirements
+    @APIResponse(responseCode = "204", description = "Signed out")
     public Response logout() {
         return Response.noContent()
                 .cookie(new NewCookie.Builder(COOKIE)

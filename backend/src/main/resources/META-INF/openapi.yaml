@@ -1,0 +1,136 @@
+openapi: 3.1.0
+info:
+  title: beConscient API
+  version: "1"
+  description: >-
+    Screen time across a person's devices. The page signs in with a form and reads /api with a session
+    cookie. Collectors send encrypted envelopes to /ingest, which authenticate themselves. Every timestamp
+    is epoch milliseconds and every date is a local date (YYYY-MM-DD).
+servers:
+  - url: /
+security:
+  - session: []
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: beconscient-session
+      description: Set by POST /api/login. Lasts 14 days.
+  schemas:
+    Error:
+      type: object
+      description: The shape of every error under /api.
+      required: [error, message]
+      properties:
+        error: { type: string, examples: [not_found] }
+        message: { type: string }
+    CorrectionInstant:
+      description: >-
+        Epoch milliseconds, an ISO 8601 instant, or a local date (its start for "from", its end for "to").
+      type: [integer, string]
+      examples: [1760083200000, "2026-10-10"]
+    RedactionRequest:
+      type: object
+      required: [deviceId, type, from, to]
+      properties:
+        deviceId: { type: string, format: uuid }
+        type: { type: string, description: "An event type of contract/events.md." }
+        from: { $ref: "#/components/schemas/CorrectionInstant" }
+        to: { $ref: "#/components/schemas/CorrectionInstant" }
+        field: { type: [string, "null"], description: The field to erase. Null deletes the events. }
+    ExclusionRequest:
+      type: object
+      required: [deviceId, from, to]
+      properties:
+        deviceId: { type: string, format: uuid }
+        type: { type: [string, "null"], description: "An event type of contract/events.md. Null hides every type." }
+        from: { $ref: "#/components/schemas/CorrectionInstant" }
+        to: { $ref: "#/components/schemas/CorrectionInstant" }
+        note: { type: [string, "null"], maxLength: 300 }
+    Envelope:
+      type: object
+      description: >-
+        An HPKE envelope (X25519, HKDF-SHA256, ChaCha20-Poly1305), sealed for one endpoint. contract/envelope.md
+        describes the plaintext inside, contract/events.md the events of a batch.
+      required: [v, kid, enc, ct]
+      properties:
+        v: { type: integer, const: 1 }
+        kid: { type: string, description: Id of the server key it is sealed to. }
+        enc: { type: string, description: "The encapsulated key, base64url without padding." }
+        ct: { type: string, description: "The ciphertext, base64url without padding." }
+    SealedResponse:
+      type: object
+      description: Encrypted with a key exported from the request's HPKE context.
+      required: [v, nonce, ct]
+      properties:
+        v: { type: integer, const: 1 }
+        nonce: { type: string }
+        ct: { type: string }
+    IngestError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: [bad_envelope, unauthorized, sequence_conflict, too_large, rate_limited, unavailable]
+paths:
+  /api/login:
+    post:
+      tags: [Session Resource]
+      summary: Sign in
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [j_username, j_password]
+              properties:
+                j_username: { type: string }
+                j_password: { type: string, format: password }
+      responses:
+        "200": { description: Signed in. The session cookie comes in Set-Cookie. }
+        "401": { description: Wrong user or password. }
+  /ingest/v1/pair:
+    post:
+      tags: [Ingest Resource]
+      summary: Pair an installation with a one-time code
+      operationId: pair
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Envelope" }
+      responses:
+        "200":
+          description: Paired. The sealed answer holds the device id, its name and the fingerprint to compare.
+          content: { application/json: { schema: { $ref: "#/components/schemas/SealedResponse" } } }
+        "400": { description: bad_envelope, content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "401": { description: "unauthorized: no open code matches", content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "413": { description: "too_large: over 1 MiB", content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "429": { description: rate_limited, content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "503": { description: unavailable, content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+  /ingest/v1/batches:
+    post:
+      tags: [Ingest Resource]
+      summary: Upload a batch of events
+      operationId: batch
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Envelope" }
+      responses:
+        "200":
+          description: Stored. The sealed answer is the receipt, one result per event.
+          content: { application/json: { schema: { $ref: "#/components/schemas/SealedResponse" } } }
+        "400": { description: bad_envelope, content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "401": { description: "unauthorized: unknown or revoked installation", content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "409": { description: "sequence_conflict: this number was used for another batch", content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "413": { description: too_large, content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
+        "503": { description: unavailable, content: { application/json: { schema: { $ref: "#/components/schemas/IngestError" } } } }
