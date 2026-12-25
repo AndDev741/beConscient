@@ -7,12 +7,15 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.logging.Logger;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
+import io.quarkus.runtime.annotations.RegisterForReflection;
 
 /** Maps failures to {"error":"<code>","message":"<human text>"} with a matching status. */
 public class ApiErrors {
 
     private static final Logger LOG = Logger.getLogger(ApiErrors.class);
 
+    // Handed to a Response as a plain entity, so the native build cannot see that Jackson needs it.
+    @RegisterForReflection
     public record Body(String error, String message) {
     }
 
